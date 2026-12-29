@@ -1,0 +1,55 @@
+name: SilentCamera
+options:
+  deploymentTarget:
+    iOS: "18.0"
+configFiles:
+  Debug: Signing.xcconfig
+  Release: Signing.xcconfig
+settings:
+  SWIFT_VERSION: "5.0"
+  TARGETED_DEVICE_FAMILY: "1"
+  GENERATE_INFOPLIST_FILE: YES
+targets:
+  SilentCamera:
+    type: application
+    platform: iOS
+    sources: [Camera]
+    settings:
+      TARGETED_DEVICE_FAMILY: "1"
+      PRODUCT_BUNDLE_IDENTIFIER: org.silentcamera.daggertooth
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      INFOPLIST_KEY_CFBundleDisplayName: Silent Camera
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+      INFOPLIST_KEY_UIStatusBarHidden: YES
+      INFOPLIST_KEY_NSCameraUsageDescription: Capture photos and videos in the viewfinder.
+      INFOPLIST_KEY_NSMicrophoneUsageDescription: Record sound with videos.
+      INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: Save your photos and videos to Photos.
+      INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Browse photos and videos, mark favorites, and remove items you choose in the viewer.
+      MARKETING_VERSION: 1.0
+      CURRENT_PROJECT_VERSION: 1
+  CameraTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    settings:
+      TARGETED_DEVICE_FAMILY: "1"
+      PRODUCT_BUNDLE_IDENTIFIER: org.silentcamera.daggertooth.tests
+    dependencies:
+      - target: SilentCamera
+  GalleryUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings:
+      TARGETED_DEVICE_FAMILY: "1"
+      PRODUCT_BUNDLE_IDENTIFIER: org.silentcamera.daggertooth.gallerytests
+    dependencies:
+      - target: SilentCamera
+schemes:
+  SilentCamera:
+    build:
+      targets:
+        SilentCamera: all
+    test:
+      targets: [CameraTests, GalleryUITests]

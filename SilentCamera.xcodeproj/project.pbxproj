@@ -1,0 +1,545 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		459AA8B8D7C930E192BC3D9F /* Recorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F76C8C9B56610FF9E7B794C2 /* Recorder.swift */; };
+		891E148B6B3C140BCB1E0DB2 /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFB5464C3F27553B61EAD276 /* Engine.swift */; };
+		9EBCA428846778BCCF2FBA7E /* Filmstrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 018AD97D94537FC1C85E9C08 /* Filmstrip.swift */; };
+		A6380C1971B9D240896DD674 /* GalleryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D2D582FC3A27A3ABFC91499 /* GalleryTests.swift */; };
+		BA75B605ADB5D55D7ABFC91A /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8DA473B31AF720D23D9A69D /* App.swift */; };
+		C5C4A3EE7A05531756035A87 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 818092554930757C4E636FC7 /* Assets.xcassets */; };
+		CAEDBE6CC8A2C3E96C7147E7 /* Gallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA36697EF780ADDEA33346F1 /* Gallery.swift */; };
+		E1992C27398561E586900DEB /* Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5AF0D34CF4E336670514755 /* Tests.swift */; };
+		FBABF230F4EE6D2474D58D9B /* Quality.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56749C72A766CA7816822DAF /* Quality.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		73D4A8662576DCA3969E6A81 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 919DC83A3C97EDC07A13FFEA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2E8937AA8D021E7E660215C6;
+			remoteInfo = SilentCamera;
+		};
+		D16B383E6ECAF63BDBC21FA2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 919DC83A3C97EDC07A13FFEA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2E8937AA8D021E7E660215C6;
+			remoteInfo = SilentCamera;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		018AD97D94537FC1C85E9C08 /* Filmstrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Filmstrip.swift; sourceTree = "<group>"; };
+		3D2D582FC3A27A3ABFC91499 /* GalleryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryTests.swift; sourceTree = "<group>"; };
+		4BBFDE8375CA16BBB6B00F62 /* SilentCamera.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SilentCamera.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		56749C72A766CA7816822DAF /* Quality.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Quality.swift; sourceTree = "<group>"; };
+		6AE913669CDE2C9F19F138FC /* GalleryUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GalleryUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		75CDF5C190C13A7F7BFFBA31 /* CameraTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CameraTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		818092554930757C4E636FC7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AFB5464C3F27553B61EAD276 /* Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Engine.swift; sourceTree = "<group>"; };
+		B5AF0D34CF4E336670514755 /* Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests.swift; sourceTree = "<group>"; };
+		BE49E3AC6C4304AE3B187BE8 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		F76C8C9B56610FF9E7B794C2 /* Recorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recorder.swift; sourceTree = "<group>"; };
+		F8DA473B31AF720D23D9A69D /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		FA36697EF780ADDEA33346F1 /* Gallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gallery.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		147A8D3290E04337D4AB679E /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				B5AF0D34CF4E336670514755 /* Tests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		2F84545EBF2B4932A8F50824 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				75CDF5C190C13A7F7BFFBA31 /* CameraTests.xctest */,
+				6AE913669CDE2C9F19F138FC /* GalleryUITests.xctest */,
+				4BBFDE8375CA16BBB6B00F62 /* SilentCamera.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4FB8E8E10C2E0EE9C9B6F6BD /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				3D2D582FC3A27A3ABFC91499 /* GalleryTests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		A2101B8A4BA868C065763B2E = {
+			isa = PBXGroup;
+			children = (
+				BEC8103B4DAF1243DF469D4E /* Camera */,
+				AD2E5E57E799E3A0E2231B48 /* daggertooth */,
+				147A8D3290E04337D4AB679E /* Tests */,
+				4FB8E8E10C2E0EE9C9B6F6BD /* UITests */,
+				2F84545EBF2B4932A8F50824 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AD2E5E57E799E3A0E2231B48 /* daggertooth */ = {
+			isa = PBXGroup;
+			children = (
+				BE49E3AC6C4304AE3B187BE8 /* Signing.xcconfig */,
+			);
+			name = daggertooth;
+			path = .;
+			sourceTree = "<group>";
+		};
+		BEC8103B4DAF1243DF469D4E /* Camera */ = {
+			isa = PBXGroup;
+			children = (
+				F8DA473B31AF720D23D9A69D /* App.swift */,
+				818092554930757C4E636FC7 /* Assets.xcassets */,
+				AFB5464C3F27553B61EAD276 /* Engine.swift */,
+				018AD97D94537FC1C85E9C08 /* Filmstrip.swift */,
+				FA36697EF780ADDEA33346F1 /* Gallery.swift */,
+				56749C72A766CA7816822DAF /* Quality.swift */,
+				F76C8C9B56610FF9E7B794C2 /* Recorder.swift */,
+			);
+			path = Camera;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		165FA0946B99A35771ACE3A3 /* GalleryUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6B758A6B70D203E8D73B96EE /* Build configuration list for PBXNativeTarget "GalleryUITests" */;
+			buildPhases = (
+				33C7899C50100B900E6832C7 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2A2BC510869938231D88A5FA /* PBXTargetDependency */,
+			);
+			name = GalleryUITests;
+			packageProductDependencies = (
+			);
+			productName = GalleryUITests;
+			productReference = 6AE913669CDE2C9F19F138FC /* GalleryUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		2E8937AA8D021E7E660215C6 /* SilentCamera */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0CF9A3081589A412CF5115BD /* Build configuration list for PBXNativeTarget "SilentCamera" */;
+			buildPhases = (
+				F9A9D6D56D0767D87DC799F9 /* Sources */,
+				2B905CBD9495C2A965DFB93C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SilentCamera;
+			packageProductDependencies = (
+			);
+			productName = SilentCamera;
+			productReference = 4BBFDE8375CA16BBB6B00F62 /* SilentCamera.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F3DC2F2CEBDD83AF47F21471 /* CameraTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D85C3A80C86406541193C544 /* Build configuration list for PBXNativeTarget "CameraTests" */;
+			buildPhases = (
+				4CD7FC991DFA1B61B85872A2 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D5B52FCA234430EEA1FAC542 /* PBXTargetDependency */,
+			);
+			name = CameraTests;
+			packageProductDependencies = (
+			);
+			productName = CameraTests;
+			productReference = 75CDF5C190C13A7F7BFFBA31 /* CameraTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		919DC83A3C97EDC07A13FFEA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					165FA0946B99A35771ACE3A3 = {
+						TestTargetID = 2E8937AA8D021E7E660215C6;
+					};
+				};
+			};
+			buildConfigurationList = 6E464F6F62CB803037E5E9E7 /* Build configuration list for PBXProject "SilentCamera" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = A2101B8A4BA868C065763B2E;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 2F84545EBF2B4932A8F50824 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2E8937AA8D021E7E660215C6 /* SilentCamera */,
+				F3DC2F2CEBDD83AF47F21471 /* CameraTests */,
+				165FA0946B99A35771ACE3A3 /* GalleryUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		2B905CBD9495C2A965DFB93C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C5C4A3EE7A05531756035A87 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		33C7899C50100B900E6832C7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A6380C1971B9D240896DD674 /* GalleryTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4CD7FC991DFA1B61B85872A2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E1992C27398561E586900DEB /* Tests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A9D6D56D0767D87DC799F9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BA75B605ADB5D55D7ABFC91A /* App.swift in Sources */,
+				891E148B6B3C140BCB1E0DB2 /* Engine.swift in Sources */,
+				9EBCA428846778BCCF2FBA7E /* Filmstrip.swift in Sources */,
+				CAEDBE6CC8A2C3E96C7147E7 /* Gallery.swift in Sources */,
+				FBABF230F4EE6D2474D58D9B /* Quality.swift in Sources */,
+				459AA8B8D7C930E192BC3D9F /* Recorder.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2A2BC510869938231D88A5FA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2E8937AA8D021E7E660215C6 /* SilentCamera */;
+			targetProxy = D16B383E6ECAF63BDBC21FA2 /* PBXContainerItemProxy */;
+		};
+		D5B52FCA234430EEA1FAC542 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2E8937AA8D021E7E660215C6 /* SilentCamera */;
+			targetProxy = 73D4A8662576DCA3969E6A81 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		03275487987774FD9BCA0F04 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = BE49E3AC6C4304AE3B187BE8 /* Signing.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		1CFDE50E93CB53B037D4988E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.silentcamera.daggertooth.gallerytests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = SilentCamera;
+			};
+			name = Debug;
+		};
+		28A38BDB335F54B2A204A6AB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.silentcamera.daggertooth.gallerytests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = SilentCamera;
+			};
+			name = Release;
+		};
+		2CAEFE86C178C127B425CC00 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_KEY_CFBundleDisplayName = "Silent Camera";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Capture photos and videos in the viewfinder.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record sound with videos.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save your photos and videos to Photos.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Browse photos and videos, mark favorites, and remove items you choose in the viewer.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.silentcamera.daggertooth;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		36E85449389ECDBBFAD90ADC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.silentcamera.daggertooth.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SilentCamera.app/SilentCamera";
+			};
+			name = Release;
+		};
+		4437FE1E12FE733CA3B3DA89 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.silentcamera.daggertooth.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SilentCamera.app/SilentCamera";
+			};
+			name = Debug;
+		};
+		A659BD3565AB9E4F40C7A5DF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = BE49E3AC6C4304AE3B187BE8 /* Signing.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		DCB44CF0EBE99B12A037BCB2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_KEY_CFBundleDisplayName = "Silent Camera";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Capture photos and videos in the viewfinder.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record sound with videos.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save your photos and videos to Photos.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Browse photos and videos, mark favorites, and remove items you choose in the viewer.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.silentcamera.daggertooth;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0CF9A3081589A412CF5115BD /* Build configuration list for PBXNativeTarget "SilentCamera" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DCB44CF0EBE99B12A037BCB2 /* Debug */,
+				2CAEFE86C178C127B425CC00 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6B758A6B70D203E8D73B96EE /* Build configuration list for PBXNativeTarget "GalleryUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1CFDE50E93CB53B037D4988E /* Debug */,
+				28A38BDB335F54B2A204A6AB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6E464F6F62CB803037E5E9E7 /* Build configuration list for PBXProject "SilentCamera" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A659BD3565AB9E4F40C7A5DF /* Debug */,
+				03275487987774FD9BCA0F04 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D85C3A80C86406541193C544 /* Build configuration list for PBXNativeTarget "CameraTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4437FE1E12FE733CA3B3DA89 /* Debug */,
+				36E85449389ECDBBFAD90ADC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 919DC83A3C97EDC07A13FFEA /* Project object */;
+}
