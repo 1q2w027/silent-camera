@@ -8,7 +8,12 @@ final class Recorder {
   let video: AVAssetWriterInput
   var audio: AVAssetWriterInput?
   var start: CMTime?
-  init(size: CMVideoDimensions, fps: Int, angle: CGFloat, microphone: Bool) throws {
+  let speed: Double
+  private var frameIndex: Int64 = 0
+  init(size: CMVideoDimensions, fps: Int, angle: CGFloat, microphone: Bool, speed: Double = 1)
+    throws
+  {
+    self.speed = speed
     writer = try AVAssetWriter(outputURL: file, fileType: .mov)
     let settings: [String: Any] = [
       AVVideoCodecKey: AVVideoCodecType.hevc,
@@ -49,6 +54,23 @@ final class Recorder {
     guard let start, time >= start, let input = isVideo ? video : audio,
       input.isReadyForMoreMediaData
     else { return true }
+    if speed != 1 {
+      guard isVideo else { return true }
+      let offset = CMTime(value: frameIndex, timescale: 30)
+      if speed > 1 && (time - start).seconds + 0.001 < offset.seconds * speed { return true }
+      var timing = CMSampleTimingInfo(
+        duration: CMTime(value: 1, timescale: 30),
+        presentationTimeStamp: start + offset, decodeTimeStamp: .invalid)
+      var copy: CMSampleBuffer?
+      guard
+        CMSampleBufferCreateCopyWithNewTiming(
+          allocator: nil, sampleBuffer: sample,
+          sampleTimingEntryCount: 1, sampleTimingArray: &timing, sampleBufferOut: &copy) == noErr,
+        let copy
+      else { return false }
+      frameIndex += 1
+      return input.append(copy)
+    }
     return input.append(sample)
   }
   func finish(_ completion: @escaping (URL?) -> Void) {

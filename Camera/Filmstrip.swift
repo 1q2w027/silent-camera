@@ -8,14 +8,14 @@ struct Filmstrip: UIViewRepresentable {
   let choose: (Int) -> Void
 
   func makeCoordinator() -> Source { Source(self) }
-  func makeUIView(context: Context) -> StripView {
+  func makeUIView(context: Context) -> UICollectionView {
     let layout = UICollectionViewFlowLayout()
     layout.scrollDirection = .horizontal
-    layout.itemSize = CGSize(width: 23, height: 36)
+    layout.itemSize = CGSize(width: 32, height: 54)
     layout.minimumLineSpacing = 1
     layout.minimumInteritemSpacing = 0
-    let view = StripView(frame: .zero, collectionViewLayout: layout)
-    view.contentInsetAdjustmentBehavior = .never
+    layout.sectionInset = UIEdgeInsets(top: 0, left: 10, bottom: 0, right: 10)
+    let view = UICollectionView(frame: .zero, collectionViewLayout: layout)
     view.showsHorizontalScrollIndicator = false
     view.backgroundColor = .clear
     view.register(UICollectionViewCell.self, forCellWithReuseIdentifier: "thumb")
@@ -23,7 +23,7 @@ struct Filmstrip: UIViewRepresentable {
     view.dataSource = context.coordinator
     return view
   }
-  func updateUIView(_ view: StripView, context: Context) {
+  func updateUIView(_ view: UICollectionView, context: Context) {
     let source = context.coordinator
     source.owner = self
     guard source.last != selected else { return }
@@ -33,37 +33,11 @@ struct Filmstrip: UIViewRepresentable {
     for visible in view.indexPathsForVisibleItems where visible.item == prior || visible == path {
       if let cell = view.cellForItem(at: visible) { source.configure(cell, visible.item) }
     }
-    view.selection = path
-  }
-
-  final class StripView: UICollectionView {
-    var selection: IndexPath? {
-      didSet {
-        needsCentering = true
-        setNeedsLayout()
-      }
-    }
-    private var needsCentering = false
-
-    override func layoutSubviews() {
-      guard let layout = collectionViewLayout as? UICollectionViewFlowLayout, bounds.width > 0
-      else { return super.layoutSubviews() }
-
-      // Leave enough space to center even the first and last thumbnails.
-      let inset = max(0, (bounds.width - layout.itemSize.width) / 2)
-      if layout.sectionInset.left != inset {
-        layout.sectionInset = UIEdgeInsets(top: 0, left: inset, bottom: 0, right: inset)
-        needsCentering = true
-      }
-      super.layoutSubviews()
-      guard needsCentering, let selection, selection.item < numberOfItems(inSection: 0),
-        let attributes = layout.layoutAttributesForItem(at: selection)
-      else { return }
-      needsCentering = false
-      contentOffset.x = attributes.center.x - bounds.width / 2
+    DispatchQueue.main.async {
+      guard source.last == selected, view.numberOfItems(inSection: 0) > selected else { return }
+      view.scrollToItem(at: path, at: .centeredHorizontally, animated: false)
     }
   }
-
   final class Source: NSObject, UICollectionViewDataSource, UICollectionViewDelegate {
     var owner: Filmstrip
     var last: Int?
@@ -89,9 +63,9 @@ struct Filmstrip: UIViewRepresentable {
       cell.accessibilityTraits = current ? [.button, .selected] : .button
       cell.contentConfiguration = UIHostingConfiguration {
         MediaImage(media: media, small: true, chrome: .constant(true), zoomed: .constant(false))
-          .id(media.key).frame(width: 21, height: current ? 34 : 29)
-          .clipShape(RoundedRectangle(cornerRadius: 3))
-          .overlay { if current { RoundedRectangle(cornerRadius: 3).stroke(.black, lineWidth: 1) } }
+          .id(media.key).frame(width: 29, height: current ? 50 : 40)
+          .clipShape(RoundedRectangle(cornerRadius: 5))
+          .overlay { if current { RoundedRectangle(cornerRadius: 5).stroke(.white, lineWidth: 2) } }
           .overlay(alignment: .bottomLeading) {
             if media.video { Image(systemName: "play.fill").font(.caption2).padding(3) }
           }

@@ -162,11 +162,7 @@ extension Engine {
 
 struct Gallery: View {
   @ObservedObject var engine: Engine
-  let source: CGRect
   @Environment(\.dismiss) var dismiss
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @State private var expanded = false
-  @State private var closing = false
   @State private var library = Library()
   @State private var pages = 0..<0
   @State private var index: Int?
@@ -181,72 +177,99 @@ struct Gallery: View {
   @State private var pendingPage: Int?
 
   var body: some View {
-    GeometryReader { screen in
-      ZStack {
-        Color(chrome ? UIColor.white : UIColor.black).ignoresSafeArea().opacity(expanded ? 1 : 0)
-        GeometryReader { geometry in
-          let top = chrome ? screen.safeAreaInsets.top + 62 : 0
-          let bottom = chrome ? screen.safeAreaInsets.bottom + 122 : 0
-          let height = max(1, geometry.size.height - top - bottom)
-          let center = geometry.frame(in: .global)
-          let move = !expanded && !reduceMotion && !source.isEmpty
-          content
-            .frame(width: geometry.size.width, height: height)
-            .clipped()
-            .scaleEffect(move ? source.width / geometry.size.width : 1)
-            .offset(
-              x: move ? source.midX - center.midX : 0,
-              y: move ? source.midY - center.minY - height / 2 : top
-            )
-            .opacity(expanded ? 1 : 0)
-        }
-        .ignoresSafeArea()
-        if chrome {
-          VStack {
-            header
-            Spacer()
-            if let index, index < library.count {
-              Filmstrip(library: library, selected: index) { target in
-                zoomed = false
-                if !pages.contains(target) {
-                  pages = Library.pages(around: target, count: library.count)
-                  pendingPage = target
-                  version += 1
-                }
-                self.index = target
-              }.frame(height: 38).id(version)
-              toolbar(library[index])
+    ZStack {
+      Color.black.ignoresSafeArea()
+      // Keep the cached image in place while the scroll view positions its initial page.
+      if let preview = openingPreview {
+        Image(uiImage: preview).resizable().scaledToFit().ignoresSafeArea()
+          #if DEBUG
+            .onAppear { GalleryTiming.mark("cached preview") }
+          #endif
+      }
+      if library.count > 0 {
+        ScrollView(.horizontal) {
+          LazyHStack(spacing: 0) {
+            ForEach(pages, id: \.self) { i in
+              let media = library[i]
+              MediaPage(
+                media: media, active: i == index, chrome: $chrome, zoomed: $zoomed,
+                preview: i == index ? thumbnail(for: media) : nil
+              )
+              .id(media.key).containerRelativeFrame(.horizontal).id(i)
             }
-          }.padding(.bottom, 8).opacity(expanded ? 1 : 0)
+          }.scrollTargetLayout()
         }
-        if busy { ProgressView().padding(24).glass().contentShape(Rectangle()) }
+        .scrollIndicators(.hidden).scrollTargetBehavior(.paging)
+        .defaultScrollAnchor(initialPageAnchor, for: .initialOffset)
+        .scrollPosition(id: $index, anchor: .center).scrollDisabled(zoomed)
+        .onScrollTargetVisibilityChange(idType: Int.self, threshold: 0.999) { visible in
+          if let pendingPage, visible.contains(pendingPage) {
+            self.pendingPage = nil
+            #if DEBUG
+              GalleryTiming.mark("selected page centered")
+            #endif
+          }
+        }
+        .opacity(pendingPage == nil ? 1 : 0)
+        .allowsHitTesting(pendingPage == nil)
+        .accessibilityHidden(pendingPage != nil)
+        .ignoresSafeArea().id(version)
+        .onChange(of: index) { _, _ in zoomed = false }
+        .onScrollPhaseChange { _, phase in
+          guard phase == .idle, pendingPage == nil, let index else { return }
+          if (index < pages.lowerBound + 4 && pages.lowerBound > 0)
+            || (index >= pages.upperBound - 4 && pages.upperBound < library.count)
+          {
+            pages = Library.pages(around: index, count: library.count)
+          }
+        }
+      } else if loaded {
+        ContentUnavailableView {
+          Label("No photos available", systemImage: "photo.on.rectangle")
+        } description: {
+          Text("Take a photo or allow access to your library.")
+        } actions: {
+          Button("Open Settings") {
+            UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!)
+          }
+        }
+      } else if engine.thumbnail == nil {
+        ProgressView()
       }
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-    .foregroundStyle(chrome ? Color.black : Color.white).buttonStyle(.plain).statusBarHidden(
-      !expanded || !chrome
-    )
-    .allowsHitTesting(!closing)
-    .onAppear {
-      withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.38, bounce: 0.05))
-      {
-        expanded = true
+      if pendingPage != nil && openingPreview == nil {
+        ProgressView()
       }
+      if chrome {
+        VStack {
+          header
+          Spacer()
+          if let index, index < library.count {
+            Filmstrip(library: library, selected: index) { target in
+              zoomed = false
+              if !pages.contains(target) {
+                pages = Library.pages(around: target, count: library.count)
+                pendingPage = target
+                version += 1
+              }
+              self.index = target
+            }.frame(height: 56).id(version)
+            toolbar(library[index])
+          }
+        }.padding(.vertical, 6)
+      }
+      if busy { ProgressView().padding(24).glass().contentShape(Rectangle()) }
     }
+    .foregroundStyle(.white).buttonStyle(.plain).statusBarHidden()
     .simultaneousGesture(
       DragGesture(minimumDistance: 55).onEnded { g in
         if !zoomed && g.translation.height > 90
           && g.translation.height > abs(g.translation.width) * 2
         {
-          close()
+          dismiss()
         }
       }
     )
     .task {
-      #if DEBUG && targetEnvironment(simulator)
-        // Hold the first frame so UI tests can inspect it before the pager takes over.
-        if ProcessInfo.processInfo.arguments.contains("-testOpeningPreview") { return }
-      #endif
       if PHPhotoLibrary.authorizationStatus(for: .readWrite) == .notDetermined {
         _ = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
       }
@@ -281,94 +304,7 @@ struct Gallery: View {
     }
   }
 
-  private func close() {
-    guard !closing else { return }
-    closing = true
-    withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .easeInOut(duration: 0.28)) {
-      expanded = false
-    } completion: {
-      var transaction = Transaction()
-      transaction.disablesAnimations = true
-      withTransaction(transaction) { dismiss() }
-    }
-  }
-
-  private var content: some View {
-    ZStack {
-      // Keep the cached image in place while the scroll view positions its initial page.
-      if let preview = openingPreview {
-        Image(uiImage: preview).resizable().scaledToFit()
-          .clipShape(
-            RoundedRectangle(cornerRadius: preview.size.height > 2 * preview.size.width ? 22 : 0)
-          )
-          #if DEBUG
-            .accessibilityIdentifier("Opening preview")
-            .onAppear { GalleryTiming.mark("cached preview") }
-          #endif
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-      }
-      if library.count > 0 {
-        ScrollView(.horizontal) {
-          LazyHStack(spacing: 0) {
-            ForEach(pages, id: \.self) { i in
-              let media = library[i]
-              MediaPage(
-                media: media, active: i == index, chrome: $chrome, zoomed: $zoomed,
-                preview: i == index ? thumbnail(for: media) : nil
-              )
-              .id(media.key).containerRelativeFrame(.horizontal).id(i)
-            }
-          }.scrollTargetLayout()
-        }
-        .scrollIndicators(.hidden).scrollTargetBehavior(.paging)
-        .defaultScrollAnchor(initialPageAnchor, for: .initialOffset)
-        .scrollPosition(id: $index, anchor: .center).scrollDisabled(zoomed)
-        .onScrollTargetVisibilityChange(idType: Int.self, threshold: 0.999) { visible in
-          if let pendingPage, visible.contains(pendingPage) {
-            self.pendingPage = nil
-            #if DEBUG
-              GalleryTiming.mark("selected page centered")
-            #endif
-          }
-        }
-        .opacity(pendingPage == nil ? 1 : 0)
-        .allowsHitTesting(pendingPage == nil)
-        .accessibilityHidden(pendingPage != nil)
-        .id(version)
-        .onChange(of: index) { _, _ in zoomed = false }
-        .onScrollPhaseChange { _, phase in
-          guard phase == .idle, pendingPage == nil, let index else { return }
-          if (index < pages.lowerBound + 4 && pages.lowerBound > 0)
-            || (index >= pages.upperBound - 4 && pages.upperBound < library.count)
-          {
-            pages = Library.pages(around: index, count: library.count)
-          }
-        }
-      } else if loaded {
-        ContentUnavailableView {
-          Label("No photos available", systemImage: "photo.on.rectangle")
-        } description: {
-          Text("Take a photo or allow access to your library.")
-        } actions: {
-          Button("Open Settings") {
-            UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!)
-          }
-        }
-      }
-      LoadingIndicator(waiting: (!loaded || pendingPage != nil) && openingPreview == nil)
-    }
-  }
-
   private var openingPreview: UIImage? {
-    #if DEBUG && targetEnvironment(simulator)
-      if ProcessInfo.processInfo.arguments.contains("-testOpeningPreview") {
-        let size = CGSize(width: 393, height: 852)
-        return UIGraphicsImageRenderer(size: size).image { context in
-          UIColor.white.setFill()
-          context.fill(CGRect(origin: .zero, size: size))
-        }
-      }
-    #endif
     if let pendingPage { return thumbnail(for: library[pendingPage]) }
     return loaded ? nil : engine.thumbnail
   }
@@ -417,7 +353,7 @@ struct Gallery: View {
   var header: some View {
     HStack {
       Button {
-        close()
+        dismiss()
       } label: {
         Image(systemName: "chevron.left").frame(width: 44, height: 44).glass().contentShape(
           Rectangle())
@@ -430,7 +366,7 @@ struct Gallery: View {
               ? "Today" : date.formatted(date: .abbreviated, time: .omitted)
           ).font(.subheadline.bold())
           Text(date.formatted(date: .omitted, time: .shortened)).font(.caption)
-        }.frame(width: 160, height: 44).glass().contentShape(Rectangle())
+        }.padding(.horizontal, 18).frame(height: 48).glass().contentShape(Rectangle())
       }
       Spacer()
       Button {
@@ -455,7 +391,7 @@ struct Gallery: View {
           change(asset, delete: false)
         } label: {
           Image(systemName: asset.isFavorite ? "heart.fill" : "heart").foregroundStyle(
-            asset.isFavorite ? Color.red : .black
+            asset.isFavorite ? Color.red : .white
           ).frame(width: 50, height: 48).glass().contentShape(Rectangle())
         }.disabled(!asset.canPerform(.properties)).accessibilityLabel("Toggle favorite")
         Spacer()
@@ -567,126 +503,6 @@ struct ShareSheet: UIViewControllerRepresentable {
   func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
-private struct MovieSurface: UIViewRepresentable {
-  final class Surface: UIView {
-    override class var layerClass: AnyClass { AVPlayerLayer.self }
-  }
-  let player: AVPlayer
-  func makeUIView(context: Context) -> Surface { Surface() }
-  func updateUIView(_ view: Surface, context: Context) {
-    (view.layer as? AVPlayerLayer)?.player = player
-  }
-}
-
-private struct MoviePreview: View {
-  let player: AVPlayer
-  @Binding var chrome: Bool
-  let asset: PHAsset?
-  @State private var muted = true
-  @State private var playing = true
-  @State private var position = 0.0
-  @State private var duration = 0.0
-  @State private var scrubbing = false
-  @State private var observer: Any?
-
-  var body: some View {
-    ZStack(alignment: .bottom) {
-      GeometryReader { geo in
-        let ratio = asset.map { CGSize(width: $0.pixelWidth, height: $0.pixelHeight) } ?? geo.size
-        let fit = AVMakeRect(aspectRatio: ratio, insideRect: CGRect(origin: .zero, size: geo.size))
-        MovieSurface(player: player)
-          .frame(width: fit.width, height: fit.height)
-          .clipShape(
-            RoundedRectangle(cornerRadius: chrome && fit.width < geo.size.width - 1 ? 22 : 0)
-          )
-          .position(x: fit.midX, y: fit.midY)
-      }
-      .contentShape(Rectangle())
-      .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { chrome.toggle() } }
-      if chrome {
-        HStack(spacing: 12) {
-          Button {
-            if playing {
-              player.pause()
-            } else {
-              if position >= duration { player.seek(to: .zero) }
-              player.play()
-            }
-            playing.toggle()
-          } label: {
-            Image(systemName: playing ? "pause.fill" : "play.fill").frame(width: 32, height: 44)
-          }.accessibilityLabel(playing ? "Pause" : "Play")
-          Slider(value: $position, in: 0...max(0.1, duration)) { editing in
-            scrubbing = editing
-            if editing {
-              player.pause()
-            } else {
-              player.seek(to: CMTime(seconds: position, preferredTimescale: 600))
-              if playing { player.play() }
-            }
-          }.tint(.primary).accessibilityLabel("Playback position")
-          Button {
-            muted.toggle()
-            player.isMuted = muted
-          } label: {
-            Image(systemName: muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-              .frame(width: 32, height: 44)
-          }.accessibilityLabel(muted ? "Unmute" : "Mute")
-        }.padding(.horizontal, 12).frame(height: 52).glass().padding(.horizontal, 28)
-      }
-    }
-    .onAppear {
-      player.isMuted = muted
-      player.play()
-      observer = player.addPeriodicTimeObserver(
-        forInterval: CMTime(value: 1, timescale: 30), queue: .main
-      ) { time in
-        guard !scrubbing, let length = player.currentItem?.duration.seconds,
-          length.isFinite, time.seconds.isFinite
-        else { return }
-        duration = length
-        position = min(length, max(0, time.seconds))
-      }
-    }
-    .onReceive(
-      NotificationCenter.default.publisher(
-        for: .AVPlayerItemDidPlayToEndTime, object: player.currentItem)
-    ) { _ in
-      playing = false
-      position = duration
-    }
-    .onDisappear {
-      player.pause()
-      if let observer { player.removeTimeObserver(observer) }
-      observer = nil
-    }
-  }
-}
-
-// Keep a single indicator mounted through a load so short waits never flash on screen.
-private struct LoadingIndicator: View {
-  let waiting: Bool
-  @State private var visible = false
-
-  var body: some View {
-    ZStack {
-      if visible {
-        ProgressView().controlSize(.regular).padding(12).glass()
-          .accessibilityLabel("Loading media")
-          .transition(.opacity)
-      }
-    }
-    .allowsHitTesting(false)
-    .task(id: waiting) {
-      if waiting {
-        do { try await Task.sleep(for: .milliseconds(450)) } catch { return }
-      }
-      guard !Task.isCancelled else { return }
-      withAnimation(.easeInOut(duration: 0.16)) { visible = waiting }
-    }
-  }
-}
-
 struct MediaPage: View {
   let media: Media
   let active: Bool
@@ -697,41 +513,35 @@ struct MediaPage: View {
   @State private var request = PHInvalidImageRequestID
   @State private var failed = false
   @State private var starting = false
-  @State private var buffering = true
   @State private var token = UUID()
   var body: some View {
     ZStack {
-      MediaImage(
-        media: media, small: false, chrome: $chrome, zoomed: $zoomed, preview: preview,
-        active: active)
-      if media.video && active {
-        if let player {
-          MoviePreview(player: player, chrome: $chrome, asset: media.asset)
-            .onReceive(player.publisher(for: \.timeControlStatus).receive(on: RunLoop.main)) { status in
-              buffering = status == .waitingToPlayAtSpecifiedRate
-            }
-        } else if failed {
-          Button(action: play) {
-            Image(systemName: "arrow.clockwise").font(.title)
-              .frame(width: 68, height: 68).glass().contentShape(Circle())
-          }.accessibilityLabel("Retry video")
+      if let player, active {
+        VideoPlayer(player: player).padding(.top, chrome ? 106 : 0).padding(
+          .bottom, chrome ? 165 : 0
+        )
+        .onAppear { player.play() }
+      } else {
+        MediaImage(
+          media: media, small: false, chrome: $chrome, zoomed: $zoomed, preview: preview,
+          active: active)
+        if media.video && active {
+          if starting {
+            ProgressView().padding(22).glass()
+          } else {
+            Button(action: play) {
+              Image(systemName: failed ? "arrow.clockwise" : "play.fill").font(.title)
+                .frame(width: 68, height: 68).glass().contentShape(Circle())
+            }.accessibilityLabel(failed ? "Retry video" : "Play video")
+          }
         }
       }
-      LoadingIndicator(waiting: media.video && active && !failed && (player == nil || buffering))
     }.frame(maxWidth: .infinity, maxHeight: .infinity)
-      .task(id: active) {
-        guard active, media.video else {
-          stop()
-          return
-        }
-        try? await Task.sleep(for: .milliseconds(100))
-        if !Task.isCancelled { play() }
-      }
+      .onChange(of: active) { _, enabled in if !enabled { stop() } }
       .onDisappear { stop() }
   }
   func play() {
-    guard active, !starting, player == nil else { return }
-    failed = false
+    guard active, !starting else { return }
     if let asset = media.asset {
       starting = true
       let current = token
@@ -753,7 +563,6 @@ struct MediaPage: View {
     token = UUID()
     player?.pause()
     player = nil
-    buffering = true
     starting = false
     if request != PHInvalidImageRequestID { PHImageManager.default().cancelImageRequest(request) }
   }
@@ -787,10 +596,8 @@ struct MediaImage: View {
         Image(systemName: "icloud.slash")
       } else if small {
         Color(white: 0.18)
-      }
-      if !small && !media.video {
-        LoadingIndicator(
-          waiting: active && detail == nil && image == nil && preview == nil && !failed)
+      } else {
+        ProgressView()
       }
     }.task(id: active) {
       if request != PHInvalidImageRequestID { PHImageManager.default().cancelImageRequest(request) }
@@ -822,12 +629,7 @@ struct MediaImage: View {
               if !small && info?[PHImageResultIsDegradedKey] as? Bool != true {
                 DisplayImages.put(value, for: asset)
               }
-              // Keep a sharp poster while Photos supplies its lower-resolution first result.
-              if info?[PHImageResultIsDegradedKey] as? Bool != true
-                || (image == nil && preview == nil)
-              {
-                image = value
-              }
+              image = value
               #if DEBUG
                 if active && !small && !GalleryTiming.drawn
                   && info?[PHImageResultIsDegradedKey] as? Bool == true
@@ -952,17 +754,10 @@ final class PhotoScroll: UIScrollView, UIScrollViewDelegate {
       }
     #endif
 
-    if zoomScale > 1.01 {
-      centerPhoto()
-      return
-    }
     lastSize = bounds.size
     zoomScale = 1
     let size = AVMakeRect(aspectRatio: image.size, insideRect: bounds).size
     photo.frame = CGRect(origin: .zero, size: size)
-    photo.layer.cornerRadius =
-      size.height > 2 * size.width && size.width < bounds.width - 1 ? 22 : 0
-    photo.clipsToBounds = true
     contentSize = size
     centerPhoto()
   }
@@ -973,7 +768,6 @@ final class PhotoScroll: UIScrollView, UIScrollViewDelegate {
   func viewForZooming(in scrollView: UIScrollView) -> UIView? { photo }
   func scrollViewDidZoom(_ scrollView: UIScrollView) {
     centerPhoto()
-    if zoomScale <= 1.01 && lastSize != bounds.size { setNeedsLayout() }
     onScale(zoomScale > 1.01)
   }
   @objc func toggle() { onTap() }

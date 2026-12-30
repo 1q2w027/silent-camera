@@ -84,3 +84,162 @@ extension QualityTests {
     }
   }
 }
+
+extension QualityTests {
+  func testControlGeometry() {
+    let layout = CameraLayout(width: 393, height: 852)
+    XCTAssertEqual(layout.center(for: 524), 380)
+    XCTAssertEqual(layout.shutter, 698)
+    XCTAssertEqual(layout.bottom, 794)
+    XCTAssertEqual(layout.lenses, 606)
+    XCTAssertEqual(layout.inset, 34)
+    XCTAssertEqual(CameraMode.photo.center - CameraMode.video.center, 77, accuracy: 0.1)
+    XCTAssertEqual(CameraMode.photo.adjacent(1), .portrait)
+    XCTAssertEqual(CameraMode.portrait.adjacent(1), .pano)
+    XCTAssertEqual(CameraMode.timeLapse.adjacent(-1), .timeLapse)
+  }
+  func testRetimedMovies() async throws {
+    for mode in [CameraMode.slow, .timeLapse] {
+      let fps: Int32 = mode == .slow ? 120 : 30
+      let recorder = try Recorder(
+        size: .init(width: 640, height: 480), fps: Int(fps), angle: 0, microphone: false,
+        speed: mode.speed)
+      defer { try? FileManager.default.removeItem(at: recorder.file) }
+      let buffer = try makeBuffer(120)
+      let format = try CMVideoFormatDescription(imageBuffer: buffer)
+      for i in 0..<(mode == .slow ? 12 : 180) {
+        let timing = CMSampleTimingInfo(
+          duration: CMTime(value: 1, timescale: fps),
+          presentationTimeStamp: CMTime(value: Int64(i), timescale: fps), decodeTimeStamp: .invalid)
+        let sample = try CMSampleBuffer(
+          imageBuffer: buffer, formatDescription: format, sampleTiming: timing)
+        XCTAssertTrue(recorder.append(sample, isVideo: true))
+        if mode == .slow || i % 15 == 0 { try await Task.sleep(for: .milliseconds(35)) }
+      }
+      let url = await withCheckedContinuation { c in recorder.finish { c.resume(returning: $0) } }
+      let duration = try await AVURLAsset(url: XCTUnwrap(url)).load(.duration)
+      XCTAssertEqual(duration.seconds, 0.4, accuracy: 0.05)
+    }
+  }
+}
+
+extension QualityTests {
+  func testPanorama() throws {
+    let sweep = Panorama()
+    let scene = try XCTUnwrap(CIFilter(name: "CIRandomGenerator")?.outputImage)
+    let context = CIContext()
+    let image = try XCTUnwrap(
+      context.createCGImage(scene, from: CGRect(x: 0, y: 0, width: 640, height: 480)))
+    for i in 0...8 {
+      let part = try XCTUnwrap(image.cropping(to: CGRect(x: i * 20, y: 0, width: 320, height: 480)))
+      sweep.append(CIImage(cgImage: part), at: Double(i) / 10)
+    }
+    XCTAssertEqual(sweep.width, 160, accuracy: 4)
+    let result = try XCTUnwrap(sweep.result())
+    XCTAssertEqual(result.extent.height, 480)
+    XCTAssertEqual(result.extent.width, CGFloat(sweep.width))
+  }
+}
+
+extension QualityTests {
+  func testContinuousZoom() {
+    let domain = ZoomDomain(
+      multiplier: 0.5, lower: 0.5, upper: 15, stops: [0.5, 1, 2, 3], continuous: true)
+    XCTAssertEqual(domain.deviceFactor(0.1), 1)
+    XCTAssertEqual(domain.deviceFactor(1), 2)
+    XCTAssertEqual(domain.deviceFactor(3), 6)
+    XCTAssertEqual(domain.deviceFactor(22), 30)
+    XCTAssertEqual(domain.nearestStop(1.8), 1)
+    XCTAssertEqual(domain.nearestStop(3.4), 3)
+    XCTAssertEqual(
+      ZoomDomain.rate(from: 1, to: 3), ZoomDomain.rate(from: 3, to: 1), accuracy: 0.001)
+    var z: CGFloat = 1
+    for mm in [28, 35, 24] {
+      z = ZoomDomain.focalStep(z)
+      XCTAssertEqual(Int((z * 24).rounded()), mm)
+    }
+  }
+  func testControlRotation() {
+    XCTAssertEqual(ControlOrientation.next(90, .landscapeRight), 270)
+    var degrees = 0.0
+    for (position, expected) in [
+      (UIDeviceOrientation.landscapeLeft, 90.0), (.faceUp, 90), (.unknown, 90),
+      (.portraitUpsideDown, 180), (.landscapeRight, 270), (.faceDown, 270), (.portrait, 360),
+    ] {
+      degrees = ControlOrientation.next(degrees, position)
+      XCTAssertEqual(degrees, expected)
+    }
+  }
+}
+
+extension QualityTests {
+  func testRenderedEffects() throws {
+    let source = CIImage(color: CIColor(red: 0.8, green: 0.3, blue: 0.25)).cropped(
+      to: CGRect(x: 0, y: 0, width: 128, height: 96))
+    let context = CIContext()
+    for style in PhotoEffects.Style.allCases {
+      for filter in PhotoEffects.Filter.allCases {
+        let effects = PhotoEffects(style: style, filter: filter)
+        let frame = effects.render(source, portrait: false)
+        XCTAssertEqual(frame.extent, source.extent)
+        let image = try XCTUnwrap(context.createCGImage(frame, from: source.extent))
+        XCTAssertEqual(image.width, 128)
+      }
+    }
+  }
+}
+
+extension QualityTests {
+  func testPortraitRequiresForeground() throws {
+    var buffer: CVPixelBuffer?
+    XCTAssertEqual(
+      CVPixelBufferCreate(nil, 64, 64, kCVPixelFormatType_OneComponent8, nil, &buffer),
+      kCVReturnSuccess)
+    let mask = try XCTUnwrap(buffer)
+    XCTAssertEqual(CVPixelBufferLockBaseAddress(mask, []), kCVReturnSuccess)
+    let base = try XCTUnwrap(CVPixelBufferGetBaseAddress(mask))
+    let stride = CVPixelBufferGetBytesPerRow(mask)
+    memset(base, 0, stride * 64)
+    CVPixelBufferUnlockBaseAddress(mask, [])
+    XCTAssertFalse(PhotoEffects.hasPortraitForeground(mask))
+
+    XCTAssertEqual(CVPixelBufferLockBaseAddress(mask, []), kCVReturnSuccess)
+    memset(base, 128, stride * 64)
+    CVPixelBufferUnlockBaseAddress(mask, [])
+    XCTAssertFalse(PhotoEffects.hasPortraitForeground(mask))
+
+    XCTAssertEqual(CVPixelBufferLockBaseAddress(mask, []), kCVReturnSuccess)
+    for y in 16..<48 { memset(base.advanced(by: y * stride + 16), 255, 32) }
+    CVPixelBufferUnlockBaseAddress(mask, [])
+    XCTAssertTrue(PhotoEffects.hasPortraitForeground(mask))
+  }
+}
+
+extension QualityTests {
+  func testFlashChoices() {
+    XCTAssertEqual(FlashChoice.auto.native, .auto)
+    XCTAssertFalse(FlashChoice.off.needsLight(luma: 0, exposure: 0.1, iso: 800))
+    XCTAssertTrue(FlashChoice.on.needsLight(luma: 220, exposure: 0.001, iso: 40))
+    XCTAssertFalse(FlashChoice.auto.needsLight(luma: 180, exposure: 0.001, iso: 40))
+    XCTAssertTrue(FlashChoice.auto.needsLight(luma: 32, exposure: 0.01, iso: 200))
+    XCTAssertTrue(FlashChoice.auto.needsLight(luma: 100, exposure: 0.05, iso: 600))
+  }
+
+  func testModeDrag() {
+    XCTAssertEqual(CameraMode.photo.dragDestination(distance: -86, predicted: -140), .portrait)
+    XCTAssertEqual(CameraMode.portrait.dragDestination(distance: 86, predicted: 100), .photo)
+    XCTAssertEqual(CameraMode.photo.dragDestination(distance: 5, predicted: 110), .photo)
+    XCTAssertEqual(CameraMode.photo.dragDestination(distance: 80, predicted: 95), .video)
+  }
+
+  func testStylePresets() {
+    var effects = PhotoEffects()
+    effects.selectStyle(.vibrant)
+    XCTAssertEqual(effects.tone, 50)
+    effects.warmth = -27
+    effects.selectStyle(.standard)
+    XCTAssertFalse(effects.colorAdjusted)
+    effects.tone = 10
+    XCTAssertTrue(effects.colorAdjusted)
+  }
+}
