@@ -3,9 +3,14 @@ import AVKit
 import CoreMotion
 import SwiftUI
 
+import LockedCameraCapture
+
+#if !LOCKED_CAPTURE
 @main struct SilentApp: App {
   var body: some Scene { WindowGroup { Viewfinder().preferredColorScheme(.dark) } }
 }
+
+#endif
 
 class CameraView: UIView {
   override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
@@ -151,7 +156,33 @@ final class ControlOrientation: ObservableObject {
 }
 
 struct Viewfinder: View {
+  #if LOCKED_CAPTURE
+  let session: LockedCameraCaptureSession
+  @StateObject var engine: Engine
+  init(session: LockedCameraCaptureSession) {
+    self.session = session
+    _engine = StateObject(wrappedValue: Engine(directory: session.sessionContentURL))
+  }
+  #else
   @StateObject var engine = Engine()
+  #endif
+  @State private var manualSelfieZoom = false
+  private var landscape: Bool { abs(rotation.truncatingRemainder(dividingBy: 180)) == 90 }
+  private var selfieMode: Bool { settings.front && !settings.movie }
+  private var selfieZoom: CGFloat { landscape ? 1 : 1.3 }
+  private var selfieButton: some View {
+    let wide = zoomTarget <= engine.domain.lower + 0.01
+    return Button {
+      manualSelfieZoom = true
+      setZoom(wide ? 1.3 : engine.domain.lower, animated: true)
+    } label: {
+      Image(systemName: wide ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
+        .font(.system(size: 16, weight: .semibold)).rotationEffect(.degrees(rotation))
+        .frame(width: 36, height: 36).background(.black.opacity(0.48), in: Circle())
+        .overlay(Circle().stroke(.white.opacity(0.3), lineWidth: 1))
+        .frame(width: 48, height: 48).contentShape(Circle())
+    }.accessibilityLabel("Selfie Zoom").accessibilityValue(wide ? "Zoomed out" : "Zoomed in")
+  }
   @Environment(\.scenePhase) var scene
   @State var settings = Settings()
   @AppStorage("showGrid") var grid = true
@@ -239,6 +270,9 @@ struct Viewfinder: View {
             styleChooser.frame(width: w, height: height).position(
               x: w / 2, y: layout.center(for: height))
           }
+          if selfieMode && countdown == 0 && editor == nil {
+            selfieButton.position(x: w / 2, y: layout.lenses)
+          }
           if !settings.front && countdown == 0 && engine.sweep == nil && editor != .styles {
             lenses.frame(width: w, height: 125, alignment: .bottom)
               .position(
@@ -299,6 +333,9 @@ struct Viewfinder: View {
       ) { _ in
         orientation.update(UIDevice.current.orientation)
       }
+      .onChange(of: landscape) {
+        if selfieMode && !manualSelfieZoom { setZoom(selfieZoom, animated: true) }
+      }
       .onChange(of: engine.magnification) { _, actual in
         zoom = actual
         if engine.domain.continuous && !dial && abs(actual - zoomTarget) < 0.02 {
@@ -335,7 +372,9 @@ struct Viewfinder: View {
           restart()
         }
         if phase == .background {
+          #if !LOCKED_CAPTURE
           DisplayImages.clear()
+          #endif
           started = false
           cancel()
           engine.pause()
@@ -348,6 +387,25 @@ struct Viewfinder: View {
           [engine.report, "Active lens · " + engine.activeLens, engine.lastDimensions].filter {
             !$0.isEmpty
           }.joined(separator: "\n"))
+      }
+      #if !LOCKED_CAPTURE
+      .onReceive(NotificationCenter.default.publisher(for: OpenSilentCamera.requested)) { _ in
+        reviewing = false
+        diagnostics = false
+        editor = nil
+        closePanel()
+      }
+      .task(id: scene) {
+        guard scene == .active else { return }
+        for await update in LockedCameraCaptureManager.shared.sessionContentUpdates {
+          if Task.isCancelled { break }
+          if case .removed = update { continue }
+          if await LockedPhotoImporter.shared.importPending() {
+            engine.refreshThumbnail()
+          } else {
+            engine.notice("Locked photos pending. Check Photos access and available storage.")
+          }
+        }
       }
       .fullScreenCover(
         isPresented: $reviewing,
@@ -388,8 +446,16 @@ struct Viewfinder: View {
           }
         #endif
       }
+      #endif
   }
   func openGallery() {
+    #if LOCKED_CAPTURE
+    Task {
+      do {
+        try await session.openApplication(for: NSUserActivity(activityType: NSUserActivityTypeLockedCameraCapture))
+      } catch { engine.notice("Unlock to open Silent Camera") }
+    }
+    #else
     #if DEBUG
       GalleryTiming.tap = CACurrentMediaTime()
       GalleryTiming.drawn = false
@@ -397,6 +463,7 @@ struct Viewfinder: View {
     engine.pause()
     started = false
     reviewing = true
+    #endif
   }
   func restart() {
     focused = nil
@@ -405,7 +472,8 @@ struct Viewfinder: View {
     focalLabel = nil
     dialTask?.cancel()
     dial = false
-    zoom = requestedZoom ?? settings.lens
+    manualSelfieZoom = false
+    zoom = requestedZoom ?? (selfieMode ? selfieZoom : settings.lens)
     zoomTarget = zoom
     selectedStop = zoom == 2 ? 2 : settings.lens
     requestedZoom = nil
@@ -421,6 +489,7 @@ struct Viewfinder: View {
     if press == .idle {
       press = .tap
       guard settings.mode == .photo, !locked, timer == 0, engine.ready else { return }
+      #if !LOCKED_CAPTURE
       holdTask = Task { @MainActor in
         try? await Task.sleep(for: .milliseconds(420))
         guard !Task.isCancelled, press == .tap, settings.mode == .photo, engine.ready,
@@ -430,6 +499,7 @@ struct Viewfinder: View {
         requestedZoom = zoom
         settings.mode = .video
       }
+      #endif
     }
     if press == .tap && settings.mode == .photo && timer == 0 && engine.ready && dx < -48 {
       holdTask?.cancel()
@@ -491,7 +561,10 @@ struct Viewfinder: View {
         colors: [Color(white: 0.13), Color(white: 0.055)], startPoint: .top, endPoint: .bottom)
       Preview(
         engine: engine, shoot: shoot, scale: zoom,
-        zoom: { setZoom($0) },
+        zoom: {
+          if selfieMode { manualSelfieZoom = true }
+          setZoom($0)
+        },
         hold: { focus($0, $1, true) }
       ) { focus($0, $1, false) }
       if let image = engine.processedPreview {
@@ -536,11 +609,13 @@ struct Viewfinder: View {
       if !engine.message.isEmpty {
         VStack(spacing: 12) {
           Text(engine.message).font(.subheadline.weight(.medium)).multilineTextAlignment(.center)
+          #if !LOCKED_CAPTURE
           if engine.message.contains("Settings") {
             Button("Open Settings") {
               UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!)
             }.foregroundStyle(.yellow)
           }
+          #endif
         }.padding()
       }
       Color.black.opacity(blink ? 1 : 0).allowsHitTesting(false)
@@ -893,11 +968,15 @@ struct Viewfinder: View {
       Button(action: openGallery) {
         ZStack {
           Circle().fill(.white.opacity(0.14))
+          #if LOCKED_CAPTURE
+          Image(systemName: "lock.fill")
+          #else
           if let thumb = engine.thumbnail {
             Image(uiImage: thumb).resizable().scaledToFill()
           } else {
             Image(systemName: "photo")
           }
+          #endif
         }.frame(width: 48, height: 48).clipShape(Circle()).rotationEffect(.degrees(rotation))
       }.matchedTransitionSource(id: "thumbnail", in: galleryZoom).accessibilityLabel("Open photos")
       modes

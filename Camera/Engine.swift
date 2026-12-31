@@ -15,8 +15,12 @@ enum CameraMode: String, CaseIterable {
   var audio: Bool { self == .video || self == .cinematic }
   var speed: Double { self == .slow ? 0.25 : self == .timeLapse ? 15 : 1 }
   static var visible: [Self] {
+    #if LOCKED_CAPTURE
+    return [.photo, .portrait]
+    #else
     if #available(iOS 26.0, *) { return allCases }
     return allCases.filter { $0 != .cinematic }
+    #endif
   }
   func adjacent(_ step: Int) -> Self {
     let i = Self.visible.firstIndex(of: self)! + step
@@ -168,7 +172,11 @@ final class Engine: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleBu
   var thumbnailID: String?
   @Published var thumbnail: UIImage?
   @Published var microphone = false
+  #if LOCKED_CAPTURE
+  let captureDirectory: URL
+  #else
   var recent: [Capture] = []
+  #endif
   let session = AVCaptureSession()
   private let queue = DispatchQueue(label: "camera.capture", qos: .userInitiated)
   private let processing = DispatchQueue(label: "camera.encode", qos: .userInitiated)
@@ -181,7 +189,7 @@ final class Engine: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleBu
   private var recorder: Recorder?
   private var mic = false
   private var generation = 0
-  private var pending = [Int64: (Ratio, [Frame], CGImagePropertyOrientation, PhotoEffects)]()
+  private var pending = [Int64: (Ratio, [Frame], CGImagePropertyOrientation, PhotoEffects, Bool)]()
   private var encoding = 0
   private var rotation: AVCaptureDevice.RotationCoordinator?
   private var active = false
@@ -206,8 +214,19 @@ final class Engine: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleBu
   private var info = ""
   private var fps = 30
 
+  #if LOCKED_CAPTURE
+  init(directory: URL) {
+    captureDirectory = directory
+    super.init()
+    observeSession()
+  }
+  #else
   override init() {
     super.init()
+    observeSession()
+  }
+  #endif
+  private func observeSession() {
     NotificationCenter.default.addObserver(
       self, selector: #selector(interrupt), name: AVCaptureSession.wasInterruptedNotification,
       object: session)
@@ -773,6 +792,10 @@ final class Engine: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleBu
       self.photos.isShutterSoundSuppressionSupported
     {
       if connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
+      if connection.isVideoMirroringSupported {
+        connection.automaticallyAdjustsVideoMirroring = false
+        connection.isVideoMirrored = false
+      }
       let opts =
         self.photos.availablePhotoCodecTypes.contains(.hevc)
         ? AVCapturePhotoSettings(format: [AVVideoCodecKey: AVVideoCodecType.hevc])
@@ -781,12 +804,12 @@ final class Engine: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleBu
       opts.photoQualityPrioritization = .quality
       opts.isShutterSoundSuppressionEnabled = true
       if self.photos.supportedFlashModes.contains(flash.native) { opts.flashMode = flash.native }
-      self.pending[opts.uniqueID] = (ratio, fallback, orientation, self.effects)
+      self.pending[opts.uniqueID] = (ratio, fallback, orientation, self.effects, self.config.front)
       self.photos.capturePhoto(with: opts, delegate: self)
     } else {
       self.encode(
         nil, ratio, fallback, orientation, portrait: self.config.mode == .portrait,
-        effects: self.effects)
+        effects: self.effects, mirror: self.config.front)
     }
   }
   func photoOutput(
@@ -803,27 +826,27 @@ final class Engine: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleBu
   }
   private func resolve(_ id: Int64, _ data: Data?) {
     queue.async {
-      if let (ratio, frames, o, effects) = self.pending.removeValue(forKey: id) {
-        self.encode(data, ratio, frames, o, effects: effects)
+      if let (ratio, frames, o, effects, mirror) = self.pending.removeValue(forKey: id) {
+        self.encode(data, ratio, frames, o, effects: effects, mirror: mirror)
       }
     }
   }
   private func encode(
     _ data: Data?, _ ratio: Ratio, _ frames: [Frame], _ orientation: CGImagePropertyOrientation,
-    portrait: Bool = false, effects: PhotoEffects
+    portrait: Bool = false, effects: PhotoEffects, mirror: Bool
   ) {
     processing.async {
       defer { self.queue.async { self.encoding -= 1 } }
-      var result = data
-      if let data, ratio != .full || effects.colorAdjusted,
+      var result = mirror ? nil : data
+      if let data, mirror || ratio != .full || effects.colorAdjusted,
         let image = CIImage(data: data, options: [.applyOrientationProperty: true])
       {
-        result = self.processor.encode(effects.render(image, portrait: false), ratio: ratio)
+        result = self.processor.encode(effects.render(image.selfieMirrored(mirror), portrait: false), ratio: ratio)
       }
       guard
         let bytes = result
           ?? self.processor.photo(
-            frames, orientation: orientation, ratio: ratio, portrait: portrait, effects: effects)
+            frames, orientation: orientation, ratio: ratio, portrait: portrait, effects: effects, mirror: mirror)
       else {
         self.notice("Photo processing failed")
         return
@@ -832,11 +855,18 @@ final class Engine: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleBu
     }
   }
   private func savePhoto(_ bytes: Data) {
-    let url = FileManager.default.temporaryDirectory.appendingPathComponent(
+    #if LOCKED_CAPTURE
+    let directory = captureDirectory
+    #else
+    let directory = FileManager.default.temporaryDirectory
+    #endif
+    let url = directory.appendingPathComponent(
       UUID().uuidString + (bytes.starts(with: [255, 216]) ? ".jpg" : ".heic"))
     do {
-      try bytes.write(to: url)
+      try bytes.write(to: url, options: .atomic)
+      #if !LOCKED_CAPTURE
       self.save(url, movie: false)
+      #endif
     } catch { self.notice(error.localizedDescription) }
   }
 
@@ -849,6 +879,7 @@ final class Engine: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleBu
     }
   }
   private func save(_ url: URL, movie: Bool) {
+    #if !LOCKED_CAPTURE
     Task {
       let image: UIImage?
       if movie {
@@ -897,6 +928,7 @@ final class Engine: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleBu
         self.recent.append(capture)
       }
     }
+    #endif
   }
 }
 

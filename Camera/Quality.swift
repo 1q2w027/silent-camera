@@ -80,7 +80,7 @@ final class Processor {
   }
   func photo(
     _ frames: [Frame], orientation: CGImagePropertyOrientation, ratio: Ratio,
-    portrait: Bool = false, effects: PhotoEffects = PhotoEffects()
+    portrait: Bool = false, effects: PhotoEffects = PhotoEffects(), mirror: Bool = false
   ) -> Data? {
     guard let latest = frames.last else { return nil }
     let recent = frames.filter { latest.time - $0.time < 0.11 }
@@ -103,7 +103,7 @@ final class Processor {
     }
     image = image.applyingFilter(
       "CISharpenLuminance", parameters: [kCIInputSharpnessKey: dark ? 0.16 : 0.32])
-    image = image.oriented(orientation)
+    image = image.oriented(orientation).selfieMirrored(mirror)
     return encode(effects.render(image, portrait: portrait), ratio: ratio)
   }
   func encode(_ image: CIImage, ratio: Ratio) -> Data? {
@@ -313,5 +313,12 @@ struct PhotoEffects: Equatable {
     if filter != .original { image = image.applyingFilter("CIPhotoEffect" + filter.rawValue) }
     if image === input { return input }
     return image.cropped(to: input.extent)
+  }
+}
+
+extension CIImage {
+  // Mirror across the upright image so landscape selfies also flip left to right.
+  func selfieMirrored(_ enabled: Bool) -> CIImage {
+    enabled ? oriented(.upMirrored) : self
   }
 }

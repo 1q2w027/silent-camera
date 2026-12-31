@@ -78,6 +78,13 @@ extension GalleryTests {
       XCTAssertTrue(photo.waitForExistence(timeout: 2))
       app.buttons["Switch camera"].tap()
       XCTAssertFalse(app.buttons["Zoom 1"].exists)
+      let selfie = app.buttons["Selfie Zoom"]
+      XCTAssertTrue(selfie.waitForExistence(timeout: 3))
+      XCTAssertEqual(selfie.value as? String, "Zoomed in")
+      selfie.tap()
+      XCTAssertEqual(selfie.value as? String, "Zoomed out")
+      selfie.tap()
+      XCTAssertEqual(selfie.value as? String, "Zoomed in")
       app.buttons["Switch camera"].tap()
       XCTAssertTrue(app.buttons["Zoom 1"].waitForExistence(timeout: 2))
       app.buttons["Zoom 2"].tap()

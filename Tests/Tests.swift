@@ -243,3 +243,44 @@ extension QualityTests {
     XCTAssertTrue(effects.colorAdjusted)
   }
 }
+
+extension QualityTests {
+  func testSelfieFlipsOnlyHorizontalAxisAfterRotation() {
+    let image = CIImage(bitmapData: Data([10, 20, 30, 40, 50, 60]), bytesPerRow: 3,
+                        size: CGSize(width: 3, height: 2), format: .L8, colorSpace: nil)
+    let context = CIContext()
+    func pixels(_ source: CIImage) -> [UInt8] {
+      var bytes = [UInt8](repeating: 0, count: 6)
+      context.render(source, toBitmap: &bytes, rowBytes: Int(source.extent.width),
+                     bounds: source.extent, format: .L8, colorSpace: nil)
+      return bytes
+    }
+    for angle in [CGImagePropertyOrientation.up, .right, .down, .left] {
+      let upright = image.oriented(angle)
+      let source = pixels(upright)
+      XCTAssertNotEqual(source.first, source.last)
+      XCTAssertEqual(pixels(upright.selfieMirrored(false)), source)
+      let width = Int(upright.extent.width)
+      let expected = stride(from: 0, to: 6, by: width).flatMap { source[$0..<($0 + width)].reversed() }
+      XCTAssertEqual(pixels(upright.selfieMirrored(true)), expected)
+    }
+  }
+
+  func testLockedImportRetry() throws {
+    let files = FileManager.default
+    let session = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let queue = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer {
+      try? files.removeItem(at: session)
+      try? files.removeItem(at: queue)
+    }
+    try files.createDirectory(at: session, withIntermediateDirectories: true)
+    let name = UUID().uuidString + ".heic"
+    let bytes = Data([0, 1, 2])
+    try bytes.write(to: session.appendingPathComponent(name))
+    try LockedPhotoImporter.stage(session, in: queue)
+    try LockedPhotoImporter.stage(session, in: queue)
+    XCTAssertEqual(try files.contentsOfDirectory(atPath: queue.path), [name])
+    XCTAssertEqual(try Data(contentsOf: queue.appendingPathComponent(name)), bytes)
+  }
+}

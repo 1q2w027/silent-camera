@@ -7,18 +7,44 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0CD7F41B3D51BF8D05B35A0B /* Recorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F76C8C9B56610FF9E7B794C2 /* Recorder.swift */; };
+		137D1FBC0CD264777F717A48 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8DA473B31AF720D23D9A69D /* App.swift */; };
 		459AA8B8D7C930E192BC3D9F /* Recorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F76C8C9B56610FF9E7B794C2 /* Recorder.swift */; };
+		5222C21E16F709B6A5FE9E1D /* Control.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8786DDEEE49F37F3015FEBEB /* Control.swift */; };
+		56A339BD8E85BC0CC6E41A4C /* ImportLockedPhotos.swift in Sources */ = {isa = PBXBuildFile; fileRef = F52C91493BA375D7A97B9226 /* ImportLockedPhotos.swift */; };
+		6FB8A34C6D96DEFB2FDA2AF7 /* CameraIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BC7E0281B3507D1FE83BD4D /* CameraIntent.swift */; };
+		796FA602BBDE52533DAFC8EF /* LockedCapture.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = DBFE873DEC6D06445CAC0578 /* LockedCapture.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		7F782C2EAF68991048618196 /* CameraIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BC7E0281B3507D1FE83BD4D /* CameraIntent.swift */; };
+		84092E68A727CA2D0B849683 /* CameraIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BC7E0281B3507D1FE83BD4D /* CameraIntent.swift */; };
 		891E148B6B3C140BCB1E0DB2 /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFB5464C3F27553B61EAD276 /* Engine.swift */; };
+		89E813A8DDFB72A57E036947 /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFB5464C3F27553B61EAD276 /* Engine.swift */; };
 		9EBCA428846778BCCF2FBA7E /* Filmstrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 018AD97D94537FC1C85E9C08 /* Filmstrip.swift */; };
 		A6380C1971B9D240896DD674 /* GalleryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D2D582FC3A27A3ABFC91499 /* GalleryTests.swift */; };
 		BA75B605ADB5D55D7ABFC91A /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8DA473B31AF720D23D9A69D /* App.swift */; };
 		C5C4A3EE7A05531756035A87 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 818092554930757C4E636FC7 /* Assets.xcassets */; };
 		CAEDBE6CC8A2C3E96C7147E7 /* Gallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA36697EF780ADDEA33346F1 /* Gallery.swift */; };
+		D54B37A9B48E56BAF9875D6B /* Quality.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56749C72A766CA7816822DAF /* Quality.swift */; };
+		DC1ADD96C9778312CEAE2FB0 /* LockedCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1E95AB64038BF9D7DB33B3C /* LockedCamera.swift */; };
 		E1992C27398561E586900DEB /* Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5AF0D34CF4E336670514755 /* Tests.swift */; };
+		F8D6E5EC5E412717CF999030 /* CaptureControl.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 93FFE99DE883395A3C3D367F /* CaptureControl.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		FBABF230F4EE6D2474D58D9B /* Quality.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56749C72A766CA7816822DAF /* Quality.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		53F6B2F68DA7D7C91B743AC6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 919DC83A3C97EDC07A13FFEA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C85F0B698BB08E648B155029;
+			remoteInfo = CaptureControl;
+		};
+		66BC5E021E26454575E3F5D0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 919DC83A3C97EDC07A13FFEA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3D034588D6542BB317E145E2;
+			remoteInfo = LockedCapture;
+		};
 		73D4A8662576DCA3969E6A81 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 919DC83A3C97EDC07A13FFEA /* Project object */;
@@ -35,23 +61,65 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		6F47768387D0DFBA81B3C54B /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				F8D6E5EC5E412717CF999030 /* CaptureControl.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9739C3BF749FB4A8EF455DAE /* Embed ExtensionKit Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(EXTENSIONS_FOLDER_PATH)";
+			dstSubfolderSpec = 16;
+			files = (
+				796FA602BBDE52533DAFC8EF /* LockedCapture.appex in Embed ExtensionKit Extensions */,
+			);
+			name = "Embed ExtensionKit Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		018AD97D94537FC1C85E9C08 /* Filmstrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Filmstrip.swift; sourceTree = "<group>"; };
+		1BC7E0281B3507D1FE83BD4D /* CameraIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraIntent.swift; sourceTree = "<group>"; };
 		3D2D582FC3A27A3ABFC91499 /* GalleryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryTests.swift; sourceTree = "<group>"; };
 		4BBFDE8375CA16BBB6B00F62 /* SilentCamera.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SilentCamera.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		56749C72A766CA7816822DAF /* Quality.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Quality.swift; sourceTree = "<group>"; };
+		5714F0C08233A332EAF62F8D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		6AE913669CDE2C9F19F138FC /* GalleryUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GalleryUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		75CDF5C190C13A7F7BFFBA31 /* CameraTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CameraTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		818092554930757C4E636FC7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		8786DDEEE49F37F3015FEBEB /* Control.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Control.swift; sourceTree = "<group>"; };
+		93FFE99DE883395A3C3D367F /* CaptureControl.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = CaptureControl.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		AFB5464C3F27553B61EAD276 /* Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Engine.swift; sourceTree = "<group>"; };
 		B5AF0D34CF4E336670514755 /* Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests.swift; sourceTree = "<group>"; };
+		BBD222845B2DB6690FE4E3AF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		BE49E3AC6C4304AE3B187BE8 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		C1E95AB64038BF9D7DB33B3C /* LockedCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockedCamera.swift; sourceTree = "<group>"; };
+		DBFE873DEC6D06445CAC0578 /* LockedCapture.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = LockedCapture.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F52C91493BA375D7A97B9226 /* ImportLockedPhotos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportLockedPhotos.swift; sourceTree = "<group>"; };
 		F76C8C9B56610FF9E7B794C2 /* Recorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recorder.swift; sourceTree = "<group>"; };
 		F8DA473B31AF720D23D9A69D /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		FA36697EF780ADDEA33346F1 /* Gallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gallery.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		07689118EC5FB43FEE35B124 /* CaptureControl */ = {
+			isa = PBXGroup;
+			children = (
+				8786DDEEE49F37F3015FEBEB /* Control.swift */,
+				5714F0C08233A332EAF62F8D /* Info.plist */,
+			);
+			path = CaptureControl;
+			sourceTree = "<group>";
+		};
 		147A8D3290E04337D4AB679E /* Tests */ = {
 			isa = PBXGroup;
 			children = (
@@ -64,7 +132,9 @@
 			isa = PBXGroup;
 			children = (
 				75CDF5C190C13A7F7BFFBA31 /* CameraTests.xctest */,
+				93FFE99DE883395A3C3D367F /* CaptureControl.appex */,
 				6AE913669CDE2C9F19F138FC /* GalleryUITests.xctest */,
+				DBFE873DEC6D06445CAC0578 /* LockedCapture.appex */,
 				4BBFDE8375CA16BBB6B00F62 /* SilentCamera.app */,
 			);
 			name = Products;
@@ -82,7 +152,10 @@
 			isa = PBXGroup;
 			children = (
 				BEC8103B4DAF1243DF469D4E /* Camera */,
+				07689118EC5FB43FEE35B124 /* CaptureControl */,
 				AD2E5E57E799E3A0E2231B48 /* daggertooth */,
+				D1A00381B35691A35316E607 /* LockedCapture */,
+				E517DB1A6362BD999BFD9606 /* Shared */,
 				147A8D3290E04337D4AB679E /* Tests */,
 				4FB8E8E10C2E0EE9C9B6F6BD /* UITests */,
 				2F84545EBF2B4932A8F50824 /* Products */,
@@ -106,10 +179,28 @@
 				AFB5464C3F27553B61EAD276 /* Engine.swift */,
 				018AD97D94537FC1C85E9C08 /* Filmstrip.swift */,
 				FA36697EF780ADDEA33346F1 /* Gallery.swift */,
+				F52C91493BA375D7A97B9226 /* ImportLockedPhotos.swift */,
 				56749C72A766CA7816822DAF /* Quality.swift */,
 				F76C8C9B56610FF9E7B794C2 /* Recorder.swift */,
 			);
 			path = Camera;
+			sourceTree = "<group>";
+		};
+		D1A00381B35691A35316E607 /* LockedCapture */ = {
+			isa = PBXGroup;
+			children = (
+				BBD222845B2DB6690FE4E3AF /* Info.plist */,
+				C1E95AB64038BF9D7DB33B3C /* LockedCamera.swift */,
+			);
+			path = LockedCapture;
+			sourceTree = "<group>";
+		};
+		E517DB1A6362BD999BFD9606 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				1BC7E0281B3507D1FE83BD4D /* CameraIntent.swift */,
+			);
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -139,10 +230,14 @@
 			buildPhases = (
 				F9A9D6D56D0767D87DC799F9 /* Sources */,
 				2B905CBD9495C2A965DFB93C /* Resources */,
+				6F47768387D0DFBA81B3C54B /* Embed Foundation Extensions */,
+				9739C3BF749FB4A8EF455DAE /* Embed ExtensionKit Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				8A543B7A7BE8C855B6BC51A4 /* PBXTargetDependency */,
+				B307DE9500C0DD7084EBE305 /* PBXTargetDependency */,
 			);
 			name = SilentCamera;
 			packageProductDependencies = (
@@ -150,6 +245,40 @@
 			productName = SilentCamera;
 			productReference = 4BBFDE8375CA16BBB6B00F62 /* SilentCamera.app */;
 			productType = "com.apple.product-type.application";
+		};
+		3D034588D6542BB317E145E2 /* LockedCapture */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1F1437A750789775B768592A /* Build configuration list for PBXNativeTarget "LockedCapture" */;
+			buildPhases = (
+				7DA4334459CD382445D0B7BC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LockedCapture;
+			packageProductDependencies = (
+			);
+			productName = LockedCapture;
+			productReference = DBFE873DEC6D06445CAC0578 /* LockedCapture.appex */;
+			productType = "com.apple.product-type.extensionkit-extension";
+		};
+		C85F0B698BB08E648B155029 /* CaptureControl */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F279963B553A301A2C549F6E /* Build configuration list for PBXNativeTarget "CaptureControl" */;
+			buildPhases = (
+				E27719D446675B9C4E1239DC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CaptureControl;
+			packageProductDependencies = (
+			);
+			productName = CaptureControl;
+			productReference = 93FFE99DE883395A3C3D367F /* CaptureControl.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		F3DC2F2CEBDD83AF47F21471 /* CameraTests */ = {
 			isa = PBXNativeTarget;
@@ -198,6 +327,8 @@
 			projectRoot = "";
 			targets = (
 				2E8937AA8D021E7E660215C6 /* SilentCamera */,
+				3D034588D6542BB317E145E2 /* LockedCapture */,
+				C85F0B698BB08E648B155029 /* CaptureControl */,
 				F3DC2F2CEBDD83AF47F21471 /* CameraTests */,
 				165FA0946B99A35771ACE3A3 /* GalleryUITests */,
 			);
@@ -232,14 +363,38 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7DA4334459CD382445D0B7BC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				137D1FBC0CD264777F717A48 /* App.swift in Sources */,
+				84092E68A727CA2D0B849683 /* CameraIntent.swift in Sources */,
+				89E813A8DDFB72A57E036947 /* Engine.swift in Sources */,
+				DC1ADD96C9778312CEAE2FB0 /* LockedCamera.swift in Sources */,
+				D54B37A9B48E56BAF9875D6B /* Quality.swift in Sources */,
+				0CD7F41B3D51BF8D05B35A0B /* Recorder.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E27719D446675B9C4E1239DC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7F782C2EAF68991048618196 /* CameraIntent.swift in Sources */,
+				5222C21E16F709B6A5FE9E1D /* Control.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F9A9D6D56D0767D87DC799F9 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				BA75B605ADB5D55D7ABFC91A /* App.swift in Sources */,
+				6FB8A34C6D96DEFB2FDA2AF7 /* CameraIntent.swift in Sources */,
 				891E148B6B3C140BCB1E0DB2 /* Engine.swift in Sources */,
 				9EBCA428846778BCCF2FBA7E /* Filmstrip.swift in Sources */,
 				CAEDBE6CC8A2C3E96C7147E7 /* Gallery.swift in Sources */,
+				56A339BD8E85BC0CC6E41A4C /* ImportLockedPhotos.swift in Sources */,
 				FBABF230F4EE6D2474D58D9B /* Quality.swift in Sources */,
 				459AA8B8D7C930E192BC3D9F /* Recorder.swift in Sources */,
 			);
@@ -252,6 +407,16 @@
 			isa = PBXTargetDependency;
 			target = 2E8937AA8D021E7E660215C6 /* SilentCamera */;
 			targetProxy = D16B383E6ECAF63BDBC21FA2 /* PBXContainerItemProxy */;
+		};
+		8A543B7A7BE8C855B6BC51A4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3D034588D6542BB317E145E2 /* LockedCapture */;
+			targetProxy = 66BC5E021E26454575E3F5D0 /* PBXContainerItemProxy */;
+		};
+		B307DE9500C0DD7084EBE305 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C85F0B698BB08E648B155029 /* CaptureControl */;
+			targetProxy = 53F6B2F68DA7D7C91B743AC6 /* PBXContainerItemProxy */;
 		};
 		D5B52FCA234430EEA1FAC542 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -393,6 +558,44 @@
 			};
 			name = Release;
 		};
+		3F751B692301265B18C0C193 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = CaptureControl/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.silentcamera.daggertooth.control;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		4106D9D5240E98EEA7CA9D31 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = CaptureControl/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.silentcamera.daggertooth.control;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		4437FE1E12FE733CA3B3DA89 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -475,6 +678,25 @@
 			};
 			name = Debug;
 		};
+		B0E9D622331AA0AA5873C32E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = LockedCapture/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.silentcamera.daggertooth.locked;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) LOCKED_CAPTURE";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		DCB44CF0EBE99B12A037BCB2 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -500,6 +722,25 @@
 			};
 			name = Debug;
 		};
+		E8041AEB71ED7B28D912CF81 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = LockedCapture/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.silentcamera.daggertooth.locked;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) LOCKED_CAPTURE";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -508,6 +749,15 @@
 			buildConfigurations = (
 				DCB44CF0EBE99B12A037BCB2 /* Debug */,
 				2CAEFE86C178C127B425CC00 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		1F1437A750789775B768592A /* Build configuration list for PBXNativeTarget "LockedCapture" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E8041AEB71ED7B28D912CF81 /* Debug */,
+				B0E9D622331AA0AA5873C32E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
@@ -535,6 +785,15 @@
 			buildConfigurations = (
 				4437FE1E12FE733CA3B3DA89 /* Debug */,
 				36E85449389ECDBBFAD90ADC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F279963B553A301A2C549F6E /* Build configuration list for PBXNativeTarget "CaptureControl" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4106D9D5240E98EEA7CA9D31 /* Debug */,
+				3F751B692301265B18C0C193 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
